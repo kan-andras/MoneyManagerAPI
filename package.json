@@ -1,0 +1,45 @@
+{
+  "name": "moneymanagerapi",
+  "version": "1.0.0",
+  "description": "Backend part of Money Manager application.",
+  "keywords": [
+    "Express",
+    "Dotnet",
+    "JWT",
+    "Node",
+    "SHA1",
+    "Javascript",
+    "Token"
+  ],
+  "homepage": "https://github.com/kan-andras/MoneyManagerAPI#readme",
+  "bugs": {
+    "url": "https://github.com/kan-andras/MoneyManagerAPI/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kan-andras/MoneyManagerAPI.git"
+  },
+  "license": "ISC",
+  "author": "KAN OG",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql": "^2.18.1",
+    "nodemailer": "^10.6.0",
+    "sha1": "^1.1.1",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
