@@ -1,0 +1,207 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Gép: 127.0.0.1
+-- Létrehozás ideje: 2026. Nov 17. 19:26
+-- Kiszolgáló verziója: 10.4.32-MariaDB
+-- PHP verzió: 8.2.12
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Adatbázis: `moneymanager`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Tábla szerkezet ehhez a táblához `categories`
+--
+
+CREATE TABLE `categories` (
+  `ID` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `type` enum('income','expense') NOT NULL,
+  `color` varchar(100) DEFAULT NULL,
+  `icon` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Tábla szerkezet ehhez a táblához `recurring_transactions`
+--
+
+CREATE TABLE `recurring_transactions` (
+  `ID` int(11) NOT NULL,
+  `wallet_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
+  `type` enum('income','expense') NOT NULL,
+  `amount` decimal(20,2) NOT NULL,
+  `note` text DEFAULT NULL,
+  `frequency` enum('daily','weekly','monthly','yearly') NOT NULL,
+  `start_date` date NOT NULL,
+  `end_date` date DEFAULT NULL,
+  `next_date` date NOT NULL,
+  `active` tinyint(1) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Tábla szerkezet ehhez a táblához `transactions`
+--
+
+CREATE TABLE `transactions` (
+  `ID` int(11) NOT NULL,
+  `wallet_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
+  `type` enum('income','expense') NOT NULL,
+  `amount` decimal(20,2) NOT NULL,
+  `note` text DEFAULT NULL,
+  `transaction_date` date NOT NULL,
+  `created_at` date NOT NULL DEFAULT current_timestamp(),
+  `recurring_transaction_id` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Tábla szerkezet ehhez a táblához `transitions`
+--
+
+CREATE TABLE `transitions` (
+  `ID` int(11) NOT NULL,
+  `source_id` int(11) NOT NULL,
+  `target_id` int(11) NOT NULL,
+  `sent_amount` decimal(20,2) NOT NULL,
+  `received_amount` decimal(20,2) NOT NULL,
+  `transfer_date` date NOT NULL,
+  `note` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Tábla szerkezet ehhez a táblához `users`
+--
+
+CREATE TABLE `users` (
+  `ID` int(11) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password_hash` varchar(200) NOT NULL,
+  `registered_at` date NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Tábla szerkezet ehhez a táblához `wallets`
+--
+
+CREATE TABLE `wallets` (
+  `ID` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `wallet_name` varchar(100) NOT NULL,
+  `description` text DEFAULT NULL,
+  `currency` varchar(100) NOT NULL,
+  `opening_balance` decimal(20,2) NOT NULL,
+  `created_at` date NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+
+--
+-- Indexek a kiírt táblákhoz
+--
+
+--
+-- A tábla indexei `categories`
+--
+ALTER TABLE `categories`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- A tábla indexei `recurring_transactions`
+--
+ALTER TABLE `recurring_transactions`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- A tábla indexei `transactions`
+--
+ALTER TABLE `transactions`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- A tábla indexei `transitions`
+--
+ALTER TABLE `transitions`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- A tábla indexei `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`ID`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
+-- A tábla indexei `wallets`
+--
+ALTER TABLE `wallets`
+  ADD PRIMARY KEY (`ID`);
+
+--
+-- A kiírt táblák AUTO_INCREMENT értéke
+--
+
+--
+-- AUTO_INCREMENT a táblához `categories`
+--
+ALTER TABLE `categories`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT a táblához `recurring_transactions`
+--
+ALTER TABLE `recurring_transactions`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT a táblához `transactions`
+--
+ALTER TABLE `transactions`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT a táblához `transitions`
+--
+ALTER TABLE `transitions`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT a táblához `users`
+--
+ALTER TABLE `users`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT a táblához `wallets`
+--
+ALTER TABLE `wallets`
+  MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
