@@ -19,11 +19,11 @@ router.post('/register', (req, res) => {
     let confirm_password = fields.indexOf('confirm_password');
 
     if (name < 0 || email < 0 || password < 0 || confirm_password < 0) {
-        return res.status(400).json({ error: 'Missing required fields!' });
+        return res.status(400).json({ error: 'Hiányzó kötelező mezők!' });
     }
 
     if (values[password] !== values[confirm_password]) {
-        return res.status(400).json({ error: 'Passwords do not match!' });
+        return res.status(400).json({ error: 'A jelszavak nem egyeznek!' });
     }
 
     db.query(`SELECT * FROM ${table} WHERE email = ?`, [values[email]], (err, results) => {
@@ -32,7 +32,7 @@ router.post('/register', (req, res) => {
             return res.status(500).json({ error: 'Database error!' });
         }
         if (results.length > 0) {
-            return res.status(400).json({ error: 'Email already exists!' });
+            return res.status(400).json({ error: 'Email már regisztrálva van!' });
         }
         if (password > 0) 
         {
@@ -49,7 +49,7 @@ router.post('/register', (req, res) => {
             if (err) {
                 return res.status(500).json({ error: 'Database error!' });
             }
-            return res.status(201).json({ message: 'User registered successfully!' });
+            return res.status(201).json({ message: 'User sikeresen regisztrálva!' });
         });
     });
 });
@@ -61,7 +61,7 @@ router.post('/login', (req, res) => {
     let password = req.body.password;
 
     if (!email || !password) {
-        return res.status(400).json({ error: 'Missing required fields!' });
+        return res.status(400).json({ error: 'Hiányzó kötelező mezők!' });
     }
 
     db.query(`SELECT * FROM ${table} WHERE email = ?`, [email], (err, results) => {
@@ -69,7 +69,7 @@ router.post('/login', (req, res) => {
             return res.status(500).json({ error: 'Database error!' });
         }
         if (results.length === 0) {
-            return res.status(401).json({ error: 'Invalid email or password!' });
+            return res.status(401).json({ error: 'Nem létező email vagy jelszó!' });
         }
 
         const token = generateToken({ 
@@ -79,7 +79,50 @@ router.post('/login', (req, res) => {
             role: results[0].role 
         });
 
-        return res.status(200).json({ message: 'Login successful!', token: token });
+        return res.status(200).json({ message: 'Bejelentkezés sikeres!', token: token });
+    });
+});
+
+//Update user info
+router.put('/user', tokencheck, (req, res) => {
+    let table = 'users';
+    let userId = req.user.id;
+    let name = req.body.name;
+    let email = req.body.email;
+    if (!name || !email) {
+        return res.status(400).json({ error: 'Missing required fields!' });
+    }
+    db.query(`UPDATE ${table} SET name = ?, email = ? WHERE id = ?`, [name, email, userId], (err, results) => {
+        if (err) {
+            return res.status(500).json({ error: 'Database error!' });
+        }
+        return res.status(200).json({ message: 'User info sikeresen frissítve!' });
+    });
+});
+
+//Delete own account
+router.delete('/user', tokencheck, (req, res) => {
+    let table = 'users';
+    let userId = req.user.id;
+
+    db.query(`DELETE FROM ${table} WHERE id = ?`, [userId], (err, results) => {
+        if (err) {
+            return res.status(500).json({ error: 'Database error!' });
+        }
+        return res.status(200).json({ message: 'User account sikeresen törölve!' });
+    });
+});
+
+//Delete user accounts (admin only)
+router.delete('/users/:id', tokencheck, admincheck, (req, res) => {
+    let table = 'users';
+    let userId = req.params.id;
+
+    db.query(`DELETE FROM ${table} WHERE id = ?`, [userId], (err, results) => {
+        if (err) {
+            return res.status(500).json({ error: 'Database error!' });
+        }
+        return res.status(200).json({ message: 'User account sikeresen törölve!' });
     });
 });
 
@@ -93,10 +136,10 @@ router.get('/user', tokencheck, (req, res) => {
             return res.status(500).json({ error: 'Database error!' });
         }
         if (results.length === 0) {
-            return res.status(404).json({ error: 'User not found!' });
+            return res.status(404).json({ error: 'User nem található!' });
         }
         if (results[0].id !== userId) {
-            return res.status(403).json({ error: 'Access denied!' });
+            return res.status(403).json({ error: 'Belépés megtagadva!' });
         }
 
         return res.status(200).json({ user: results[0] });
