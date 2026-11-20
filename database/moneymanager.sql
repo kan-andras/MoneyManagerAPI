@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Gép: 127.0.0.1
--- Létrehozás ideje: 2026. Nov 17. 19:26
+-- Létrehozás ideje: 2026. Nov 19. 18:02
 -- Kiszolgáló verziója: 10.4.32-MariaDB
 -- PHP verzió: 8.2.12
 
@@ -77,10 +77,10 @@ CREATE TABLE `transactions` (
 -- --------------------------------------------------------
 
 --
--- Tábla szerkezet ehhez a táblához `transitions`
+-- Tábla szerkezet ehhez a táblához `transfers`
 --
 
-CREATE TABLE `transitions` (
+CREATE TABLE `transfers` (
   `ID` int(11) NOT NULL,
   `source_id` int(11) NOT NULL,
   `target_id` int(11) NOT NULL,
@@ -128,25 +128,33 @@ CREATE TABLE `wallets` (
 -- A tábla indexei `categories`
 --
 ALTER TABLE `categories`
-  ADD PRIMARY KEY (`ID`);
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `fk_categories_users` (`user_id`);
 
 --
 -- A tábla indexei `recurring_transactions`
 --
 ALTER TABLE `recurring_transactions`
-  ADD PRIMARY KEY (`ID`);
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `fk_recurring_wallet` (`wallet_id`),
+  ADD KEY `fk_recurring_category` (`category_id`);
 
 --
 -- A tábla indexei `transactions`
 --
 ALTER TABLE `transactions`
-  ADD PRIMARY KEY (`ID`);
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `fk_transactions_wallet` (`wallet_id`),
+  ADD KEY `fk_transactions_category` (`category_id`),
+  ADD KEY `fk_transactions_recurring` (`recurring_transaction_id`);
 
 --
--- A tábla indexei `transitions`
+-- A tábla indexei `transfers`
 --
-ALTER TABLE `transitions`
-  ADD PRIMARY KEY (`ID`);
+ALTER TABLE `transfers`
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `fk_transfer_source` (`source_id`),
+  ADD KEY `fk_transfer_target` (`target_id`);
 
 --
 -- A tábla indexei `users`
@@ -159,7 +167,8 @@ ALTER TABLE `users`
 -- A tábla indexei `wallets`
 --
 ALTER TABLE `wallets`
-  ADD PRIMARY KEY (`ID`);
+  ADD PRIMARY KEY (`ID`),
+  ADD KEY `fk_wallets_users` (`user_id`);
 
 --
 -- A kiírt táblák AUTO_INCREMENT értéke
@@ -184,9 +193,9 @@ ALTER TABLE `transactions`
   MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT a táblához `transitions`
+-- AUTO_INCREMENT a táblához `transfers`
 --
-ALTER TABLE `transitions`
+ALTER TABLE `transfers`
   MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
@@ -200,6 +209,44 @@ ALTER TABLE `users`
 --
 ALTER TABLE `wallets`
   MODIFY `ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- Megkötések a kiírt táblákhoz
+--
+
+--
+-- Megkötések a táblához `categories`
+--
+ALTER TABLE `categories`
+  ADD CONSTRAINT `fk_categories_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`ID`);
+
+--
+-- Megkötések a táblához `recurring_transactions`
+--
+ALTER TABLE `recurring_transactions`
+  ADD CONSTRAINT `fk_recurring_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`ID`),
+  ADD CONSTRAINT `fk_recurring_wallet` FOREIGN KEY (`wallet_id`) REFERENCES `wallets` (`ID`);
+
+--
+-- Megkötések a táblához `transactions`
+--
+ALTER TABLE `transactions`
+  ADD CONSTRAINT `fk_transactions_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`ID`),
+  ADD CONSTRAINT `fk_transactions_recurring` FOREIGN KEY (`recurring_transaction_id`) REFERENCES `recurring_transactions` (`ID`),
+  ADD CONSTRAINT `fk_transactions_wallet` FOREIGN KEY (`wallet_id`) REFERENCES `wallets` (`ID`);
+
+--
+-- Megkötések a táblához `transfers`
+--
+ALTER TABLE `transfers`
+  ADD CONSTRAINT `fk_transfer_source` FOREIGN KEY (`source_id`) REFERENCES `wallets` (`ID`),
+  ADD CONSTRAINT `fk_transfer_target` FOREIGN KEY (`target_id`) REFERENCES `wallets` (`ID`);
+
+--
+-- Megkötések a táblához `wallets`
+--
+ALTER TABLE `wallets`
+  ADD CONSTRAINT `fk_wallets_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`ID`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
