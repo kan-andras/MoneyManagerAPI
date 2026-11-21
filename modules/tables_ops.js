@@ -28,13 +28,13 @@ router.get('/public/:table', (req, res)=>{
 
 router.get('/public/:table/:id', (req, res) =>{
     let table = req.params.table;
-    let id = req.params.id;
+    let ID = req.params.id;
 
     if (!PUBLIC_TABLES.includes(table)){
         return res.status(403).json({error: 'Access to this table is forbidden.'});
     }
 
-    db.query(`SELECT * FROM ${table} where ID = ?`, [id], (err, results) =>{
+    db.query(`SELECT * FROM ${table} where ID = ?`, [ID], (err, results) =>{
         if (err){
             return res.status(500).json({ error: 'Database query error: ' + err.message})
         }
@@ -118,9 +118,9 @@ router.get('/:table', tokencheck, (req, res) =>{
 // SELECT A SPECIFIC RECORS BY ID FROM A TABLE
 router.get('/:table/:id', tokencheck, (req, res) =>{
     let table = req.params.table;
-    let id = req.params.id;
+    let ID = req.params.id;
 
-    db.query(`SELECT * FROM ${table} where ID = ?`, [id], (err, results) =>{
+    db.query(`SELECT * FROM ${table} where ID = ?`, [ID], (err, results) =>{
         if (err){
             return res.status(500).json({ error: 'Database query error: ' + err.message})
         }
@@ -256,9 +256,9 @@ router.delete('/:table', tokencheck, admincheck, (req, res) =>{
 //DELETE A SPECIFIC RECORD BY ID FROM A TABLE
 router.delete('/:table/:id', tokencheck, (req, res) =>{
     let table = req.params.table;
-    let id = req.params.id;
+    let ID = req.params.id;
 
-    db.query(`DELETE FROM ${table} WHERE ID = ?`, [id], (err, _results) =>{
+    db.query(`DELETE FROM ${table} WHERE ID = ?`, [ID], (err, _results) =>{
         if (err){
             return res.status(500).json({ error: 'Database query error: ' + err.message})
         }

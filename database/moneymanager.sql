@@ -100,7 +100,7 @@ CREATE TABLE `users` (
   `ID` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `email` varchar(100) NOT NULL,
-  `password_hash` varchar(200) NOT NULL,
+  `password` varchar(200) NOT NULL,
   `registered_at` date NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 

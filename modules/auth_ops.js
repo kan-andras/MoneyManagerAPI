@@ -86,13 +86,13 @@ router.post('/login', (req, res) => {
 //Update user info
 router.put('/user', tokencheck, (req, res) => {
     let table = 'users';
-    let userId = req.user.id;
+    let ID = req.user.id;
     let name = req.body.name;
     let email = req.body.email;
     if (!name || !email) {
         return res.status(400).json({ error: 'Missing required fields!' });
     }
-    db.query(`UPDATE ${table} SET name = ?, email = ? WHERE id = ?`, [name, email, userId], (err, results) => {
+    db.query(`UPDATE ${table} SET name = ?, email = ? WHERE ID = ?`, [name, email, ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -103,9 +103,9 @@ router.put('/user', tokencheck, (req, res) => {
 //Delete own account
 router.delete('/user', tokencheck, (req, res) => {
     let table = 'users';
-    let userId = req.user.id;
+    let ID = req.user.id;
 
-    db.query(`DELETE FROM ${table} WHERE id = ?`, [userId], (err, results) => {
+    db.query(`DELETE FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -116,9 +116,9 @@ router.delete('/user', tokencheck, (req, res) => {
 //Delete user accounts (admin only)
 router.delete('/users/:id', tokencheck, admincheck, (req, res) => {
     let table = 'users';
-    let userId = req.params.id;
+    let ID = req.params.id;
 
-    db.query(`DELETE FROM ${table} WHERE id = ?`, [userId], (err, results) => {
+    db.query(`DELETE FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -129,9 +129,9 @@ router.delete('/users/:id', tokencheck, admincheck, (req, res) => {
 //Get user info
 router.get('/user', tokencheck, (req, res) => {
     let table = 'users';
-    let userId = req.user.id;
+    let ID = req.user.id;
     
-    db.query(`SELECT id, name, email, role FROM ${table} WHERE id = ?`, [userId], (err, results) => {
+    db.query(`SELECT id, name, email, role FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -149,9 +149,9 @@ router.get('/user', tokencheck, (req, res) => {
 //Get all users (admin only)
 router.get('/users', tokencheck, admincheck, (req, res) => {
     let table = 'users';
-    let userId = req.user.id;
+    let ID = req.user.id;
 
-    db.query(`SELECT id, name, email, role FROM ${table}`, (err, results) => {
+    db.query(`SELECT ID, name, email, role FROM ${table}`, (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }

@@ -21,13 +21,13 @@ db.query(`SELECT * FROM ${table}`, (err, results) => {
 //Get category by ID
 router.get('/:id', tokencheck, admincheck, (req, res) => {
     let table = 'categories';
-    let categoryId = req.params.id;
+    let ID = req.params.id;
 
-    if (!categoryId) {
+    if (!ID) {
         return res.status(400).json({ error: 'Category ID is required!' });
     }
 
-    db.query(`SELECT * FROM ${table} WHERE id = ?`, [categoryId], (err, results) => {
+    db.query(`SELECT * FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -41,13 +41,13 @@ router.get('/:id', tokencheck, admincheck, (req, res) => {
 //User can see her own categories
 router.get('/user/:userId', tokencheck, (req, res) => {
     let table = 'categories';
-    let userId = req.params.userId;
+    let user_id = req.params.userId;
 
-    if (!userId) {
+    if (!user_id) {
         return res.status(400).json({ error: 'User ID is required!' });
     }
 
-    db.query(`SELECT * FROM ${table} WHERE user_id = ?`, [userId], (err, results) => {
+    db.query(`SELECT * FROM ${table} WHERE user_id = ?`, [user_id], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -78,15 +78,15 @@ router.post('/', tokencheck, (req, res) => {
 //Update category user her own category
 router.put('/:id', tokencheck, (req, res) => {
     let table = 'categories';
-    let categoryId = req.params.id;
+    let ID = req.params.id;
     let { name, type } = req.body;
-    let userId = req.user.id;
+    let user_id = req.user.id;
 
     if (!name || !type) {
         return res.status(400).json({ error: 'Missing required fields!' });
     }
 
-    db.query(`UPDATE ${table} SET name = ?, type = ? WHERE id = ? AND user_id = ?`, [name, type, categoryId, userId], (err, results) => {
+    db.query(`UPDATE ${table} SET name = ?, type = ? WHERE ID = ? AND user_id = ?`, [name, type, ID, user_id], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -100,10 +100,10 @@ router.put('/:id', tokencheck, (req, res) => {
 //Delete category user her own category
 router.delete('/:id', tokencheck, (req, res) => {
     let table = 'categories';
-    let categoryId = req.params.id;
-    let userId = req.user.id;
+    let ID = req.params.id;
+    let user_id = req.user.id;
 
-    db.query(`DELETE FROM ${table} WHERE id = ? AND user_id = ?`, [categoryId, userId], (err, results) => {
+    db.query(`DELETE FROM ${table} WHERE ID = ? AND user_id = ?`, [ID, user_id], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -117,9 +117,9 @@ router.delete('/:id', tokencheck, (req, res) => {
 //Admin can delete any category
 router.delete('/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'categories';
-    let categoryId = req.params.id;
+    let ID = req.params.id;
     
-db.query(`DELETE FROM ${table} WHERE id = ?`, [categoryId], (err, results) => {
+db.query(`DELETE FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -133,14 +133,14 @@ db.query(`DELETE FROM ${table} WHERE id = ?`, [categoryId], (err, results) => {
 //Admin can update any category
 router.put('/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'categories';
-    let categoryId = req.params.id;
+    let ID = req.params.id;
     let { name, type } = req.body;
 
     if (!name || !type) {
         return res.status(400).json({ error: 'Missing required fields!' });
     }
 
-    db.query(`UPDATE ${table} SET name = ?, type = ? WHERE id = ?`, [name, type, categoryId], (err, results) => {
+    db.query(`UPDATE ${table} SET name = ?, type = ? WHERE ID = ?`, [name, type, ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
