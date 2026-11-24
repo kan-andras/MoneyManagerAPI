@@ -76,7 +76,7 @@ router.post('/', tokencheck, (req, res) => {
 });
 
 //Update category user her own category
-router.put('/:id', tokencheck, (req, res) => {
+router.patch('/:id', tokencheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
     let { name, type } = req.body;

@@ -84,7 +84,7 @@ router.post('/login', (req, res) => {
 });
 
 //Update user info
-router.put('/user', tokencheck, (req, res) => {
+router.patch('/user', tokencheck, (req, res) => {
     let table = 'users';
     let ID = req.user.id;
     let name = req.body.name;
