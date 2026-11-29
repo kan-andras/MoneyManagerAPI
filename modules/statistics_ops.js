@@ -4,7 +4,7 @@ var db = require('../utils/database.js');
 const { tokencheck } = require('../utils/jwt.js');
 
 //GET /statistics/summary
-router.get('/summary', tokencheck, (req, res) =>{
+router.get('/statistics/summary', tokencheck, (req, res) =>{
     let table = 'transactions';
 
     db.query(`SELECT
@@ -18,7 +18,7 @@ router.get('/summary', tokencheck, (req, res) =>{
 });
 
 //GET /statistics/monthly
-router.get('/monthly', tokencheck, (req, res) =>{
+router.get('/statistics/monthly', tokencheck, (req, res) =>{
     let table = 'transactions';
 
     db.query(`SELECT MONTH(transaction_date) AS month, type, SUM(amount) AS total FROM ${table} GROUP BY MONTH(transaction_date), type`, (err, results) => {
@@ -30,7 +30,7 @@ router.get('/monthly', tokencheck, (req, res) =>{
 });
 
 //GET /statistics/categories
-router.get('/categories', tokencheck, (req, res) =>{
+router.get('/statistics/categories', tokencheck, (req, res) =>{
     let table = 'transactions';
 
     db.query(`SELECT c.name, SUM(t.amount) AS total FROM ${table} t JOIN categories c ON t.category_id = c.ID WHERE t.type = 'expense' GROUP BY c.name`, (err, results) => {
@@ -42,7 +42,7 @@ router.get('/categories', tokencheck, (req, res) =>{
 });
 
 //GET /statistics/balance-history
-router.get('/balance-history', tokencheck, (req, res) =>{
+router.get('/statistics/balance-history', tokencheck, (req, res) =>{
     let table = 'transactions';
 
     db.query(`SELECT transaction_date, amount, type FROM ${table} ORDER BY transaction_date`, (err, results) => {
@@ -54,7 +54,7 @@ router.get('/balance-history', tokencheck, (req, res) =>{
 });
 
 //GET /statistics/wallets
-router.get('/wallets', tokencheck, (req, res) =>{
+router.get('/statistics/wallets', tokencheck, (req, res) =>{
     let table = 'wallets';
 
     db.query(`SELECT * FROM ${table}`, (err, results) => {
@@ -66,10 +66,10 @@ router.get('/wallets', tokencheck, (req, res) =>{
 })
 
 //GET /statistics/top-expenses
-router.get('/top-expenses', tokencheck, (req, res) =>{
+router.get('/statistics/top-expenses', tokencheck, (req, res) =>{
     let table = 'transactions';
 
-    db.query(`SELECT * FROM ${table} where type = ? ORDER BY ammount DESC LIMIT 10`, ["expense"], (err, results) => {
+    db.query(`SELECT * FROM ${table} where type = ? ORDER BY amount DESC LIMIT 10`, ["expense"], (err, results) => {
         if (err) {
             return res.status(500).json({error: 'Database error: ' + err.message});
         }

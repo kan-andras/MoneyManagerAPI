@@ -11,7 +11,7 @@ router.get('/public/:table', (req, res)=>{
     let table = req.params.table;
 
     if (!PUBLIC_TABLES.includes(table)){
-        return res.status(403).json({error: 'Access to this table is forbidden.'});
+        return res.status(403).json({error: 'A táblához való hozzáférés tilos.'});
     }
 
     db.query(`SELECT * FROM ${table}`, (err, results)=>{
@@ -31,7 +31,7 @@ router.get('/public/:table/:id', (req, res) =>{
     let ID = req.params.id;
 
     if (!PUBLIC_TABLES.includes(table)){
-        return res.status(403).json({error: 'Access to this table is forbidden.'});
+        return res.status(403).json({error: 'A táblához való hozzáférés tilos.'});
     }
 
     db.query(`SELECT * FROM ${table} where ID = ?`, [ID], (err, results) =>{
@@ -50,7 +50,7 @@ router.get('/public/:table/:field/:value', (req, res) =>{
     let value = req.params.value;
 
     if (!PUBLIC_TABLES.includes(table)){
-        return res.status(403).json({error: 'Access to this table is forbidden.'});
+        return res.status(403).json({error: 'A táblához való hozzáférés tilos.'});
     }
 
     db.query(`SELECT * FROM ${table} where ${field} = ?`, [value], (err, results) =>{
@@ -73,7 +73,7 @@ router.get('/public/:table/:field/:operator/:value', (req, res) =>{
     }
 
     if (!PUBLIC_TABLES.includes(table)){
-        return res.status(403).json({error: 'Access to this table is forbidden.'});
+        return res.status(403).json({error: 'A táblához való hozzáférés tilos.'});
     }
 
     db.query(`SELECT * FROM ${table} where ${field} ${operator} ?`, [value], (err, results) =>{
@@ -177,7 +177,7 @@ router.post('/:table', tokencheck, (req, res) =>{
             return res.status(500).json({ error: 'Database query error: ' + err.message})
         }
         else{
-            return res.status(201).json({message: 'Record added succesfully', id: results.insertId});
+            return res.status(201).json({message: 'Sikeres adatfelvétel!', id: results.insertId});
         }
     });
 });
@@ -195,7 +195,7 @@ router.patch('/:table/:id', tokencheck, (req, res) =>{
             return res.status(500).json({ error: 'Database query error: ' + err.message})
         }
         else{
-            return res.status(200).json({message: 'All record deleted succesfully'});
+            return res.status(200).json({message: 'Minden adat sikeresen frissítve!', affectedRows: results.affectedRows});
         }
     });
 });
@@ -248,7 +248,7 @@ router.delete('/:table', tokencheck, admincheck, (req, res) =>{
             return res.status(500).json({ error: 'Database query error: ' + err.message})
         }
         else{
-            return res.status(200).json({message: 'All record deleted succesfully'});
+            return res.status(200).json({message: 'Minden adat sikeresen törölve!'});
         }
     });
 });
@@ -263,7 +263,7 @@ router.delete('/:table/:id', tokencheck, (req, res) =>{
             return res.status(500).json({ error: 'Database query error: ' + err.message})
         }
         else{
-            return res.status(200).json({message: 'Record deleted succesfully'});
+            return res.status(200).json({message: 'Minden adat sikeresen törölve!'});
         }
     });
 });

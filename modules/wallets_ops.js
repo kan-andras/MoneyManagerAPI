@@ -18,7 +18,7 @@ router.get('/', tokencheck, admincheck, (req, res) => {
 });
 
 //Get wallet by ID
-router.get('/:id', tokencheck, admincheck, (req, res) => {
+router.get('/wallets/:id', tokencheck, admincheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
     
@@ -39,7 +39,7 @@ router.get('/:id', tokencheck, admincheck, (req, res) => {
 });
 
 //Get wallet by user ID
-router.get('/user/:user_id', tokencheck, (req, res) => {
+router.get('/wallets/user/:user_id', tokencheck, (req, res) => {
     let table = 'wallets';
     let user_id = req.params.userId;
 
@@ -60,12 +60,12 @@ router.get('/user/:user_id', tokencheck, (req, res) => {
 });
 
 //User can create a wallet
-router.post('/', tokencheck, (req, res) => {
+router.post('/wallets', tokencheck, (req, res) => {
     let table = 'wallets';
     let { user_id, opening_balance } = req.body;
 
     if (!user_id || opening_balance === undefined) {
-        return res.status(400).json({ error: 'User ID and balance are required!' });
+        return res.status(400).json({ error: 'User ID és egyenleg szükséges!' });
     }
 
     db.query(`INSERT INTO ${table} (user_id, opening_balance) VALUES (?, ?)`, [user_id, opening_balance], (err, results) => {
@@ -77,7 +77,7 @@ router.post('/', tokencheck, (req, res) => {
 });
 
 //User can update their wallet balance
-router.put('/:id', tokencheck, (req, res) => {
+router.patch('/wallets/:id', tokencheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
     let { opening_balance } = req.body;
@@ -98,7 +98,7 @@ router.put('/:id', tokencheck, (req, res) => {
 });
 
 //User can delete their wallet
-router.delete('/:id', tokencheck, (req, res) => {
+router.delete('/wallets/:id', tokencheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
 
@@ -118,7 +118,7 @@ router.delete('/:id', tokencheck, (req, res) => {
 });
 
 //Admin can delete any wallet
-router.delete('/admin/:id', tokencheck, admincheck, (req, res) => {
+router.delete('/wallets/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
 
@@ -138,7 +138,7 @@ router.delete('/admin/:id', tokencheck, admincheck, (req, res) => {
 });
 
 //Admin can update any wallet balance
-router.put('/admin/:id', tokencheck, admincheck, (req, res) => {
+router.patch('/wallets/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
     let { opening_balance } = req.body;

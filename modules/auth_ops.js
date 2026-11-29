@@ -90,7 +90,7 @@ router.patch('/user', tokencheck, (req, res) => {
     let name = req.body.name;
     let email = req.body.email;
     if (!name || !email) {
-        return res.status(400).json({ error: 'Missing required fields!' });
+        return res.status(400).json({ error: 'Hiányzó adatok!' });
     }
     db.query(`UPDATE ${table} SET name = ?, email = ? WHERE ID = ?`, [name, email, ID], (err, results) => {
         if (err) {
@@ -109,7 +109,7 @@ router.delete('/user', tokencheck, (req, res) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
-        return res.status(200).json({ message: 'User account sikeresen törölve!' });
+        return res.status(200).json({ message: 'User fiók sikeresen törölve!' });
     });
 });
 
@@ -122,7 +122,7 @@ router.delete('/users/:id', tokencheck, admincheck, (req, res) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
-        return res.status(200).json({ message: 'User account sikeresen törölve!' });
+        return res.status(200).json({ message: 'User fiók sikeresen törölve!' });
     });
 });
 

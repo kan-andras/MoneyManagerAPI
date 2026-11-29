@@ -3,7 +3,7 @@ const router = express.Router();
 var db = require('../utils/database.js');
 const { tokencheck } = require('../utils/jwt.js');
 
-router.get('/', tokencheck, (req, res) =>{
+router.get('/calendar', tokencheck, (req, res) =>{
     let table = 'recurring_transactions';
     let start = req.body.start;
     let end = req.body.end;
@@ -15,5 +15,7 @@ router.get('/', tokencheck, (req, res) =>{
         return res.status(200).json( results );
     })
 });
+
+
 
 module.exports = router;

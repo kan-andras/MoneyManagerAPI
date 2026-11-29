@@ -15,7 +15,7 @@ const transporter = nodemailer.createTransport({
 router.get('/test', async (req, res) => {
     try{
         await transporter.verify();
-        console.log('SMTP connection successful');
+        console.log('SMTP sikeresen csatlakozott!');
     }
     catch(err){
         console.error('Error verifying SMTP connection:', err);
@@ -34,7 +34,7 @@ router.post('/send', async (req, res) => {
             text: text,
             html: html,
         });
-        console.log('Email sent successfully:', info.messageId);
+        console.log('Email sikeresen elküldtük:', info.messageId);
         console.log('Preview URL:', nodemailer.getTestMessageUrl(info));
     }
     catch(err){
