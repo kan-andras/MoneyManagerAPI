@@ -4,7 +4,7 @@ var db = require('../utils/database.js');
 const { tokencheck } = require('../utils/jwt.js');
 const { admincheck } = require('../utils/jwt.js');
 
-const PUBLIC_TABLES = process.env.PUBLIC_TABLES.split(',').map(table => table.trim());
+const PUBLIC_TABLES = (process.env.PUBLIC_TABLES || '').split(',').map(table => table.trim()).filter(Boolean);
 
 /*Public Endpoints */
 router.get('/public/:table', (req, res)=>{

@@ -46,7 +46,7 @@ const calendarRoutes = require("./modules/calendar_ops");
 const tableRoutes = require("./modules/tables_ops");
 const emailRoutes = require("./modules/email_ops");
 
-app.use('/', (req, res) => {
+app.get('/', (req, res) => {
     res.status(200).json({ message: 'Welcome to the Money Manager API!' });
 });
 
