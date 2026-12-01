@@ -1,0 +1,151 @@
+@baseUrl = http://localhost:3000
+@userId = 1
+@walletId = 1
+@categoryId = 1
+@transactionId = 1
+@recurringId = 1
+@transferId = 1
+@table = categories
+
+@authToken = {{login.response.body.$.token}}
+@adminPassword = {{$dotenv ADMIN_PASSWORD}}
+@adminToken = {{adminLogin.response.body.$.token}}
+
+### Welcome message
+GET {{baseUrl}}/
+Content-Type: application/json
+
+### Register: új fiók 
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Example",
+  "email": "example@example.test",
+  "password": "Ab123456@",
+  "confirm_password": "Ab123456@"
+}
+
+### Register: hiányzó mezők (hibás lekérés)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Example"
+}
+
+### Register: jelszavak nem egyeznek (hibás)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Example",
+  "email": "example2@example.test",
+  "password": "Ab123456@",
+  "confirm_password": "Masik123@"
+}
+
+### Register: már létező email (hibás lekérés)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Example",
+  "email": "example@example.test",
+  "password": "Ab123456@",
+  "confirm_password": "Ab123456@"
+}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Admin login
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{adminPassword}}"
+}
+
+### Login: hiányzó mezők (hibás lekérés)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test"
+}
+
+### Login: nem létező email (hibás lekérés)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nincs@example.test",
+  "password": "Ab123456@"
+}
+
+### Login: rossz jelszó (hibás lekérés)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "RosszJelszo1!"
+}
+
+### Saját user adatok lekérése
+GET {{baseUrl}}/api/auth/user
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+
+### Saját user adatok lekérése: token nélkül (Megtagadva)
+GET {{baseUrl}}/api/auth/user
+
+### Saját user frissítése
+PATCH {{baseUrl}}/api/auth/user
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Example Modositott",
+  "email": "example@example.test"
+}
+
+### Saját user frissítése: hiányzó adatok (hibás lekérés)
+PATCH {{baseUrl}}/api/auth/user
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Csak nev"
+}
+
+### Összes user (admin)
+GET {{baseUrl}}/api/auth/users
+Authorization: Bearer {{adminToken}}
+
+### Összes user: sima userrel (megtagadva)
+GET {{baseUrl}}/api/auth/users
+Authorization: Bearer {{authToken}}
+
+### User törlése (admin)
+DELETE {{baseUrl}}/api/auth/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+
+### User törlése: sima userrel (megtagadva)
+DELETE {{baseUrl}}/api/auth/users/{{userId}}
+Authorization: Bearer {{authToken}}
+
+### Saját fiók törlése
+DELETE {{baseUrl}}/api/auth/user
+Authorization: Bearer {{authToken}}
