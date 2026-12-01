@@ -38,7 +38,7 @@ router.get('/categories/:id', tokencheck, admincheck, (req, res) => {
     });
 });
 
-//User can see her own categories
+//User can see her own categories (Ha átírja megkapja másét....JAVÍTANI)
 router.get('/categories/user/:userId', tokencheck, (req, res) => {
     let table = 'categories';
     let user_id = req.params.userId;
@@ -75,7 +75,7 @@ router.post('/categories', tokencheck, (req, res) => {
     });
 });
 
-//Update category user her own category
+//Update category user her own category (Ha átírja megkapja másét....JAVÍTANI)
 router.patch('/categories/:id', tokencheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;

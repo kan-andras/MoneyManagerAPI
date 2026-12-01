@@ -18,7 +18,7 @@ router.get('/', tokencheck, admincheck, (req, res) => {
 });
 
 //Get wallet by ID
-router.get('/wallets/:id', tokencheck, admincheck, (req, res) => {
+router.get('/:id', tokencheck, admincheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
     
@@ -39,7 +39,7 @@ router.get('/wallets/:id', tokencheck, admincheck, (req, res) => {
 });
 
 //Get wallet by user ID
-router.get('/wallets/user/:user_id', tokencheck, (req, res) => {
+router.get('/user/:user_id', tokencheck, (req, res) => {
     let table = 'wallets';
     let user_id = req.params.userId;
 
@@ -60,7 +60,7 @@ router.get('/wallets/user/:user_id', tokencheck, (req, res) => {
 });
 
 //User can create a wallet
-router.post('/wallets', tokencheck, (req, res) => {
+router.post('/', tokencheck, (req, res) => {
     let table = 'wallets';
     let { user_id, opening_balance } = req.body;
 
@@ -77,7 +77,7 @@ router.post('/wallets', tokencheck, (req, res) => {
 });
 
 //User can update their wallet balance
-router.patch('/wallets/:id', tokencheck, (req, res) => {
+router.patch('/:id', tokencheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
     let { opening_balance } = req.body;
@@ -98,7 +98,7 @@ router.patch('/wallets/:id', tokencheck, (req, res) => {
 });
 
 //User can delete their wallet
-router.delete('/wallets/:id', tokencheck, (req, res) => {
+router.delete('/:id', tokencheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
 
@@ -118,7 +118,7 @@ router.delete('/wallets/:id', tokencheck, (req, res) => {
 });
 
 //Admin can delete any wallet
-router.delete('/wallets/admin/:id', tokencheck, admincheck, (req, res) => {
+router.delete('/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
 
@@ -138,7 +138,7 @@ router.delete('/wallets/admin/:id', tokencheck, admincheck, (req, res) => {
 });
 
 //Admin can update any wallet balance
-router.patch('/wallets/admin/:id', tokencheck, admincheck, (req, res) => {
+router.patch('/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'wallets';
     let ID = req.params.id;
     let { opening_balance } = req.body;

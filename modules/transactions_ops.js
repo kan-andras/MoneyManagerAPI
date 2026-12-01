@@ -7,7 +7,7 @@ const router = express.Router();
 const db = require('../utils/database.js');
 const { tokencheck, admincheck } = require('../utils/jwt');
 
-router.post('/transactions', tokencheck, (req, res) => {
+router.post('/', tokencheck, (req, res) => {
     let table = 'transactions';
     let { wallet_id, category_id, type, amount, date, note } = req.body;
 
@@ -53,7 +53,7 @@ router.post('/transactions', tokencheck, (req, res) => {
 });
 
 //User can get their own transactions
-router.get('/transactions/user/:user_id', tokencheck, (req, res) => {
+router.get('/user/:user_id', tokencheck, (req, res) => {
     let table = 'transactions';
     let user_id = req.params.user_id;
 
@@ -69,7 +69,7 @@ router.get('/transactions/user/:user_id', tokencheck, (req, res) => {
 });
 
 //Admin can get all transactions
-router.get('/transactions/admin', tokencheck, admincheck, (req, res) => {
+router.get('/admin', tokencheck, admincheck, (req, res) => {
     let table = 'transactions';
 
     db.query(`SELECT t.*, w.name AS wallet_name, c.name AS category_name FROM ${table} t JOIN wallets w ON t.wallet_id = w.ID JOIN categories c ON t.category_id = c.ID`, (err, results) => {
@@ -81,7 +81,7 @@ router.get('/transactions/admin', tokencheck, admincheck, (req, res) => {
 });
 
 //Get transaction by ID
-router.get('/transactions/:id', tokencheck, (req, res) => {
+router.get('/:id', tokencheck, (req, res) => {
     let table = 'transactions';
     let ID = req.params.id;
 
@@ -97,7 +97,7 @@ router.get('/transactions/:id', tokencheck, (req, res) => {
 });
 
 //user can delete their own transaction
-router.delete('/transactions/:id', tokencheck, (req, res) => {
+router.delete('/:id', tokencheck, (req, res) => {
     let table = 'transactions';
     let ID = req.params.id;
 
@@ -130,7 +130,7 @@ router.delete('/transactions/:id', tokencheck, (req, res) => {
 });
 
 //Admin can delete any transaction
-router.delete('/transactions/admin/:id', tokencheck, admincheck, (req, res) => {
+router.delete('/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'transactions';
     let ID = req.params.id;
     db.query(`DELETE FROM ${table} WHERE ID = ?`, [ID], (err, results) => {

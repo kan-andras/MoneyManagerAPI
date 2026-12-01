@@ -24,6 +24,7 @@ router.post('/recurring', tokencheck, (req, res) =>{
     let fields = Object.keys(data).join(', ');
     let values = "'" + Object.values(data).join("', '") + "'";
 
+
     db.query(`INSERT INTO ${table} (${fields}) VALUES (${values})`, (err, results) => {
         if (err) {
             return res.status(500).json({error: 'Database error: ' + err.message});

@@ -4,7 +4,7 @@ var db = require('../utils/database.js');
 const { tokencheck } = require('../utils/jwt.js');
 
 //GET /transfer
-router.get('/transfers', tokencheck, (req, res) =>{
+router.get('/', tokencheck, (req, res) =>{
     let table = 'transfers';
 
     db.query(`SELECT * FROM ${table}`, (err, result) => {
@@ -18,7 +18,7 @@ router.get('/transfers', tokencheck, (req, res) =>{
 })
 
 //POST /transher
-router.post('/transfers', tokencheck, (req, res) => {
+router.post('/', tokencheck, (req, res) => {
     let data = req.body;
     let table = 'transfers';
     let fields = Object.keys(data).join(', ');
@@ -35,7 +35,7 @@ router.post('/transfers', tokencheck, (req, res) => {
 })
 
 //DELETE /transfer/
-router.delete('/transfers/:id', tokencheck, (req, res) =>{
+router.delete('/:id', tokencheck, (req, res) =>{
     let ID = req.params.id;
     let table = 'transfers';
 

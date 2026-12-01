@@ -22,8 +22,6 @@ router.get('/public/:table', (req, res)=>{
             return res.status(200).json(results);
         }
     })
-
-    
 })
 
 router.get('/public/:table/:id', (req, res) =>{
