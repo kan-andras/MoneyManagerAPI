@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:3000
+@baseUrl = {{$dotenv BASE_URL}}
 @userId = 1
 @walletId = 1
 @categoryId = 1
