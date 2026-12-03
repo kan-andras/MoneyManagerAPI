@@ -78,11 +78,24 @@ router.patch('/user', tokencheck, (req, res) => {
     if (!name || !email) {
         return res.status(400).json({ error: 'Hiányzó adatok!' });
     }
-    db.query(`UPDATE ${table} SET name = ?, email = ? WHERE ID = ?`, [name, email, ID], (err, results) => {
+
+    //Check if the email is already in use by another user and if nothing is changed (password and email)
+    db.query(`SELECT * FROM ${table} WHERE email = ? AND ID != ?`, [email, ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
-        return res.status(200).json({ message: 'User info sikeresen frissítve!' });
+        if (results.length > 0) {
+            return res.status(400).json({ error: 'Email már használatban van!' });
+        }
+        if (results.length === 0 && name === req.user.name && email === req.user.email) {
+            return res.status(400).json({ error: 'Nincs változás a felhasználói adatokban!' });
+        }
+        db.query(`UPDATE ${table} SET name = ?, email = ? WHERE ID = ?`, [name, email, ID], (err, results) => {
+            if (err) {
+                return res.status(500).json({ error: 'Database error!' });
+            }
+            return res.status(200).json({ message: 'User info sikeresen frissítve!' });
+        });
     });
 });
 
@@ -112,7 +125,7 @@ router.delete('/users/:id', tokencheck, admincheck, (req, res) => {
     });
 });
 
-//Get user info
+//Get user info (just her own info)
 router.get('/user', tokencheck, (req, res) => {
     let table = 'users';
     let ID = req.user.id;
@@ -131,7 +144,6 @@ router.get('/user', tokencheck, (req, res) => {
 //Get all users (admin only)
 router.get('/users', tokencheck, admincheck, (req, res) => {
     let table = 'users';
-    let ID = req.user.id;
 
     db.query(`SELECT ID, name, email, role FROM ${table}`, (err, results) => {
         if (err) {
