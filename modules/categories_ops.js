@@ -7,7 +7,7 @@ const db = require('../utils/database.js');
 const { tokencheck, admincheck } = require('../utils/jwt');
 
 //Get all categories
-router.get('/categories', tokencheck, admincheck, (req, res) => {
+router.get('/', tokencheck, admincheck, (req, res) => {
     let table = 'categories';
     
 db.query(`SELECT * FROM ${table}`, (err, results) => {
@@ -19,7 +19,7 @@ db.query(`SELECT * FROM ${table}`, (err, results) => {
 });
 
 //Get category by ID
-router.get('/categories/:id', tokencheck, admincheck, (req, res) => {
+router.get('/:id', tokencheck, admincheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
 
@@ -39,7 +39,7 @@ router.get('/categories/:id', tokencheck, admincheck, (req, res) => {
 });
 
 //User can see her own categories (Ha átírja megkapja másét....JAVÍTANI)
-router.get('/categories/user/:userId', tokencheck, (req, res) => {
+router.get('/user/:userId', tokencheck, (req, res) => {
     let table = 'categories';
     let user_id = req.params.userId;
 
@@ -59,7 +59,7 @@ router.get('/categories/user/:userId', tokencheck, (req, res) => {
 });
 
 //Create new category (user and admin)
-router.post('/categories', tokencheck, (req, res) => {
+router.post('/', tokencheck, (req, res) => {
     let table = 'categories';
     let { name, type, user_id } = req.body;
 
@@ -76,7 +76,7 @@ router.post('/categories', tokencheck, (req, res) => {
 });
 
 //Update category user her own category (Ha átírja megkapja másét....JAVÍTANI)
-router.patch('/categories/:id', tokencheck, (req, res) => {
+router.patch('/:id', tokencheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
     let { name, type } = req.body;
@@ -98,7 +98,7 @@ router.patch('/categories/:id', tokencheck, (req, res) => {
 });
 
 //Delete category user her own category
-router.delete('/categories/:id', tokencheck, (req, res) => {
+router.delete('/:id', tokencheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
     let user_id = req.user.id;
@@ -115,7 +115,7 @@ router.delete('/categories/:id', tokencheck, (req, res) => {
 });
 
 //Admin can delete any category
-router.delete('/categories/admin/:id', tokencheck, admincheck, (req, res) => {
+router.delete('/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
     
@@ -131,7 +131,7 @@ db.query(`DELETE FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
 });
 
 //Admin can update any category
-router.patch('/categories/admin/:id', tokencheck, admincheck, (req, res) => {
+router.patch('/admin/:id', tokencheck, admincheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
     let { name, type } = req.body;

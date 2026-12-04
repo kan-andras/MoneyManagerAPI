@@ -7,7 +7,7 @@ const { tokencheck } = require('../utils/jwt.js');
 router.get('/', tokencheck, (req, res) =>{
     let table = 'transfers';
 
-    db.query(`SELECT * FROM ${table}`, (err, result) => {
+    db.query(`SELECT * FROM ${table}`, (err, results) => {
         if (err) {
             return res.status(500).json({error: 'Database query error: ' + err.message});
         }
