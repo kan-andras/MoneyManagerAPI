@@ -1,0 +1,48 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@ID = 1
+@userId = 1
+@authToken = {{login.response.body.$.token}}
+@adminToken = {{adminLogin.response.body.$.token}}
+@number = 1
+@adminPassword = {{$dotenv ADMIN_PASSWORD}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Admin login
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{adminPassword}}"
+}
+
+### Fájl feltöltése
+POST {{baseUrl}}/api/file/upload
+Content-Type: multipart/form-data
+Authorization: Bearer {{authToken}}
+
+{
+  "file": ""
+}
+
+### Fájl feltöltése token nélkül
+POST {{baseUrl}}/api/file/upload
+Content-Type: multipart/form-data
+
+{
+  "file": ""
+}
+
+### Fájl letöltése
+GET {{baseUrl}}/api/file/download/example.jpg
+Authorization: Bearer {{authToken}}

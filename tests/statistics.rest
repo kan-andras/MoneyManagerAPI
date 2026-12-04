@@ -1,0 +1,36 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@authToken = {{login.response.body.$.token}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Összesített bevétel és kiadás
+GET {{baseUrl}}/api/statistics/summary
+Authorization: Bearer {{authToken}}
+
+### Havi statisztika
+GET {{baseUrl}}/api/statistics/monthly
+Authorization: Bearer {{authToken}}
+
+### Kategória statisztika
+GET {{baseUrl}}/api/statistics/categories
+Authorization: Bearer {{authToken}}
+
+### Egyenlegelőzmény
+GET {{baseUrl}}/api/statistics/balance-history
+Authorization: Bearer {{authToken}}
+
+### Pénztárcák statisztikája
+GET {{baseUrl}}/api/statistics/wallets
+Authorization: Bearer {{authToken}}
+
+### Legnagyobb kiadások
+GET {{baseUrl}}/api/statistics/top-expenses
+Authorization: Bearer {{authToken}}

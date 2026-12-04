@@ -1,0 +1,28 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@authToken = {{login.response.body.$.token}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### SMTP test
+GET {{baseUrl}}/api/email/test
+Content-Type: application/json
+
+### Send email
+POST {{baseUrl}}/api/email/send
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "to": "example@example.com",
+    "subject": "Teszt email",
+    "text": "Ez egy teszt email",
+    "html": "<h1>Ez egy teszt email</h1>"
+}

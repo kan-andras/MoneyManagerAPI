@@ -1,0 +1,97 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@table = categories
+@ID = 1
+@field = name
+@value = Example
+@authToken = {{login.response.body.$.token}}
+@adminToken = {{adminLogin.response.body.$.token}}
+@adminPassword = {{$dotenv ADMIN_PASSWORD}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Admin login
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{adminPassword}}"
+}
+
+### Nyilvános táblázat lekérése
+GET {{baseUrl}}/api/tables/public/{{table}}
+
+### Nyilvános rekord lekérése ID alapján
+GET {{baseUrl}}/api/tables/public/{{table}}/{{ID}}
+
+### Nyilvános rekord keresése mező alapján
+GET {{baseUrl}}/api/tables/public/{{table}}/{{field}}/{{value}}
+
+### Nyilvános rekord keresése LIKE operátorral
+GET {{baseUrl}}/api/tables/public/{{table}}/{{field}}/like/{{value}}
+
+### Összes rekord lekérése
+GET {{baseUrl}}/api/tables/{{table}}
+Authorization: Bearer {{authToken}}
+
+### Rekord lekérése ID alapján
+GET {{baseUrl}}/api/tables/{{table}}/{{ID}}
+Authorization: Bearer {{authToken}}
+
+### Rekord keresése mező alapján
+GET {{baseUrl}}/api/tables/{{table}}/{{field}}/{{value}}
+Authorization: Bearer {{authToken}}
+
+### Rekord keresése kisebb operátorral
+GET {{baseUrl}}/api/tables/{{table}}/{{field}}/lt/{{value}}
+Authorization: Bearer {{authToken}}
+
+### Új rekord létrehozása
+POST {{baseUrl}}/api/tables/{{table}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "user_id": 1,
+  "name": "Teszt kategória",
+  "type": "expense"
+}
+
+### Rekord frissítése ID alapján
+PATCH {{baseUrl}}/api/tables/{{table}}/{{ID}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Teszt kategória módosítva"
+}
+
+### Rekord frissítése mező alapján
+PATCH {{baseUrl}}/api/tables/{{table}}/{{field}}/{{value}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Teszt kategória"
+}
+
+### Rekord törlése ID alapján
+DELETE {{baseUrl}}/api/tables/{{table}}/{{ID}}
+Authorization: Bearer {{authToken}}
+
+### Rekord törlése mező alapján
+DELETE {{baseUrl}}/api/tables/{{table}}/{{field}}/{{value}}
+Authorization: Bearer {{authToken}}
+
+### Összes rekord törlése (admin)
+DELETE {{baseUrl}}/api/tables/{{table}}
+Authorization: Bearer {{adminToken}}

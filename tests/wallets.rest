@@ -1,0 +1,87 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@walletId = 1
+@userId = 1
+@authToken = {{login.response.body.$.token}}
+@adminToken = {{adminLogin.response.body.$.token}}
+@adminPassword = {{$dotenv ADMIN_PASSWORD}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Admin login
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{adminPassword}}"
+}
+
+### Összes pénztárca (admin)
+GET {{baseUrl}}/api/wallets
+Authorization: Bearer {{adminToken}}
+
+### Összes pénztárca: sima userrel (megtagadva)
+GET {{baseUrl}}/api/wallets
+Authorization: Bearer {{authToken}}
+
+### Pénztárca lekérése ID alapján (admin)
+GET {{baseUrl}}/api/wallets/{{walletId}}
+Authorization: Bearer {{adminToken}}
+
+### Saját pénztárcák lekérése
+GET {{baseUrl}}/api/wallets/user/{{userId}}
+Authorization: Bearer {{authToken}}
+
+### Új pénztárca létrehozása
+POST {{baseUrl}}/api/wallets
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "user_id": {{userId}},
+  "opening_balance": 100000
+}
+
+### Pénztárca létrehozása: hiányzó adatok
+POST {{baseUrl}}/api/wallets
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "opening_balance": 100000
+}
+
+### Pénztárca egyenlegének frissítése
+PATCH {{baseUrl}}/api/wallets/{{walletId}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "opening_balance": 120000
+}
+
+### Pénztárca egyenlegének frissítése (admin)
+PATCH {{baseUrl}}/api/wallets/admin/{{walletId}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "opening_balance": 150000
+}
+
+### Pénztárca törlése
+DELETE {{baseUrl}}/api/wallets/{{walletId}}
+Authorization: Bearer {{authToken}}
+
+### Pénztárca törlése (admin)
+DELETE {{baseUrl}}/api/wallets/admin/{{walletId}}
+Authorization: Bearer {{adminToken}}

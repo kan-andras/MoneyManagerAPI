@@ -1,0 +1,37 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@transferId = 1
+@sourceWalletId = 1
+@targetWalletId = 2
+@authToken = {{login.response.body.$.token}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Átutalások lekérése
+GET {{baseUrl}}/api/transfers
+Authorization: Bearer {{authToken}}
+
+### Új átutalás
+POST {{baseUrl}}/api/transfers
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "source_id": {{sourceWalletId}},
+  "target_id": {{targetWalletId}},
+  "sent_amount": 10000,
+  "received_amount": 10000,
+  "transfer_date": "2026-12-03",
+  "note": "Teszt átutalás"
+}
+
+### Átutalás törlése
+DELETE {{baseUrl}}/api/transfers/{{transferId}}
+Authorization: Bearer {{authToken}}

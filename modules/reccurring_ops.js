@@ -4,7 +4,7 @@ var db = require('../utils/database.js');
 const { tokencheck } = require('../utils/jwt.js');
 
 //GET /recurring
-router.get('/recurring', tokencheck, (req, res) =>{
+router.get('/', tokencheck, (req, res) =>{
     let table = 'recurring_transactions';
 
     db.query(`SELECT * FROM ${table}`, (err, results) => {
@@ -18,7 +18,7 @@ router.get('/recurring', tokencheck, (req, res) =>{
 });
 
 //POST /recurring
-router.post('/recurring', tokencheck, (req, res) =>{
+router.post('/', tokencheck, (req, res) =>{
     let data = req.body;
     let table = 'recurring_transactions';
     let fields = Object.keys(data).join(', ');
@@ -37,7 +37,7 @@ router.post('/recurring', tokencheck, (req, res) =>{
 
 
 //PATCH /recurring/
-router.patch('/recurring/:id', tokencheck, (req, res) =>{
+router.patch('/:id', tokencheck, (req, res) =>{
     let ID = req.params.id;
     let data = req.body;
     let table = 'recurring_transactions';
@@ -57,7 +57,7 @@ router.patch('/recurring/:id', tokencheck, (req, res) =>{
 })
 
 //DELETE /recurring/
-router.delete('/recurring/:id', tokencheck, (req, res) =>{
+router.delete('/:id', tokencheck, (req, res) =>{
     let ID = req.params.id;
     let table = 'recurring_transactions';
 
@@ -75,7 +75,7 @@ router.delete('/recurring/:id', tokencheck, (req, res) =>{
 });
 
 //PATCH /recurring/
-router.patch('/recurring/:id', tokencheck, (req, res) =>{
+router.patch('/:id', tokencheck, (req, res) =>{
     let ID = req.params.id;
     let { active } = req.body;
     let table = 'recurring_transactions';

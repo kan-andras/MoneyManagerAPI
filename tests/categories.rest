@@ -1,0 +1,82 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@ID = 1
+@userId = 1
+@authToken = {{login.response.body.$.token}}
+@adminToken = {{adminLogin.response.body.$.token}}
+@adminPassword = {{$dotenv ADMIN_PASSWORD}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Admin login
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{adminPassword}}"
+}
+
+###all category
+GET {{baseUrl}}/api/categories
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+###category id
+GET {{baseUrl}}/api/categories/{{ID}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+###user category
+GET {{baseUrl}}/api/categories/user/{{userId}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###new category
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "name": "Example",
+    "type": "income",
+    "user_id": 1
+}
+
+###update user category
+PATCH {{baseUrl}}/api/categories/{{ID}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "name": "Example",
+    "type": "expense"
+}
+
+###delete category
+DELETE {{baseUrl}}/api/categories/{{ID}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###delete category (admin)
+DELETE {{baseUrl}}/api/categories/admin/{{ID}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+###update category (admin)
+PATCH {{baseUrl}}/api/categories/admin/{{ID}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Example",
+    "type": "expense"
+}

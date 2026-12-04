@@ -1,0 +1,50 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@recurringId = 1
+@walletId = 1
+@categoryId = 1
+@authToken = {{login.response.body.$.token}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+### Összes ismétlődő tranzakció
+GET {{baseUrl}}/api/reccurring
+Authorization: Bearer {{authToken}}
+
+### Új ismétlődő tranzakció
+POST {{baseUrl}}/api/reccurring
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "wallet_id": {{walletId}},
+  "category_id": {{categoryId}},
+  "type": "expense",
+  "amount": 5000,
+  "note": "Havi teszt",
+  "frequency": "monthly",
+  "start_date": "2026-12-03",
+  "end_date": "2027-12-03",
+  "next_date": "2027-01-03",
+  "active": 1
+}
+
+### Ismétlődő tranzakció aktiválása/inaktiválása
+PATCH {{baseUrl}}/api/reccurring/{{recurringId}}
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "active": 0
+}
+
+### Ismétlődő tranzakció törlése
+DELETE {{baseUrl}}/api/reccurring/{{recurringId}}
+Authorization: Bearer {{authToken}}

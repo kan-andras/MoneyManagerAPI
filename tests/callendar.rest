@@ -1,0 +1,22 @@
+@baseUrl = {{$dotenv BASE_URL}}
+@authToken = {{login.response.body.$.token}}
+
+### Login
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.test",
+  "password": "Ab123456@"
+}
+
+###calendar
+GET {{baseUrl}}/api/calendar
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+    "start": "2026-02-14",
+    "end": "2026-02-24"
+}
