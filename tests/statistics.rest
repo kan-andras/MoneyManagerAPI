@@ -15,6 +15,7 @@ Content-Type: application/json
 GET {{baseUrl}}/api/statistics/summary
 Authorization: Bearer {{authToken}}
 
+
 ### Havi statisztika
 GET {{baseUrl}}/api/statistics/monthly
 Authorization: Bearer {{authToken}}

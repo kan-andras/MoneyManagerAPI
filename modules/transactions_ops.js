@@ -12,19 +12,19 @@ router.post('/', tokencheck, (req, res) => {
     let { wallet_id, category_id, type, amount, date, note } = req.body;
 
     // Ellenőrzés
-    db.query(`SELECT * FROM wallets WHERE ID = ? AND user_id = ?`, [wallet_id, req.user.id], (err, walletResults) => {
+    db.query(`SELECT * FROM wallets WHERE ID = ?`, [wallet_id], (err, walletResults) => {
         if (err) {
             return res.status(500).json({ error: 'Database error: ' + err.message });
         }
         if (walletResults.length === 0) {
-            return res.status(403).json({ error: 'A pénztárca nem a bejelentkezett userhez tartozik!' });
+            return res.status(403).json({ error: 'A pénztárca nem található!' });
         }
-        db.query(`SELECT * FROM categories WHERE ID = ? AND user_id = ?`, [category_id, req.user.id], (err, categoryResults) => {
+        db.query(`SELECT * FROM categories WHERE ID = ?`, [category_id], (err, categoryResults) => {
             if (err) {
                 return res.status(500).json({ error: 'Database error: ' + err.message });
             }
             if (categoryResults.length === 0) {
-                return res.status(403).json({ error: 'A kategória nem a bejelentkezett userhez tartozik!' });
+                return res.status(403).json({ error: 'A kategória nem található!' });
             }
             db.query(`SELECT * FROM wallets WHERE ID = ?`, [wallet_id], (err, walletBalanceResults) => {
                 if (err) {
@@ -57,7 +57,11 @@ router.get('/user/:user_id', tokencheck, (req, res) => {
     let table = 'transactions';
     let user_id = req.params.user_id;
 
-    db.query(`SELECT t.*, w.name AS wallet_name, c.name AS category_name FROM ${table} t JOIN wallets w ON t.wallet_id = w.ID JOIN categories c ON t.category_id = c.ID WHERE w.user_id = ?`, [user_id], (err, results) => {
+    if (parseInt(user_id, 10) !== req.user.id) {
+        return res.status(403).json({ error: 'Nincs jogosultságod más felhasználó tranzakcióinak megtekintésére!' });
+    }
+
+    db.query(`SELECT t.* FROM ${table} t JOIN wallets w ON t.wallet_id = w.ID JOIN categories c ON t.category_id = c.ID WHERE w.user_id = ?`, [user_id], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error: ' + err.message });
         }
@@ -81,11 +85,16 @@ router.get('/admin', tokencheck, admincheck, (req, res) => {
 });
 
 //Get transaction by ID
-router.get('/:id', tokencheck, (req, res) => {
+router.get('/:id/:userId', tokencheck, (req, res) => {
     let table = 'transactions';
     let ID = req.params.id;
+    let user_id = req.params.userId;
 
-    db.query(`SELECT t.*, w.name AS wallet_name, c.name AS category_name FROM ${table} t JOIN wallets w ON t.wallet_id = w.ID JOIN categories c ON t.category_id = c.ID WHERE t.ID = ?`, [ID], (err, results) => {
+    if (parseInt(user_id, 10) !== req.user.id) {
+        return res.status(403).json({ error: 'Nincs jogosultságod más felhasználó tranzakcióinak megtekintésére!' });
+    }
+
+    db.query(`SELECT t.* FROM ${table} t JOIN wallets w ON t.wallet_id = w.ID JOIN categories c ON t.category_id = c.ID WHERE t.ID = ? AND w.user_id = ?`, [ID, user_id], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error: ' + err.message });
         }

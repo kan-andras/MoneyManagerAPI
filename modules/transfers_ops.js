@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 var db = require('../utils/database.js');
-const { tokencheck } = require('../utils/jwt.js');
+const { tokencheck, admincheck } = require('../utils/jwt.js');
 
 //GET /transfer
-router.get('/', tokencheck, (req, res) =>{
+router.get('/admin', tokencheck, admincheck, (req, res) =>{
     let table = 'transfers';
 
     db.query(`SELECT * FROM ${table}`, (err, results) => {
@@ -17,25 +17,46 @@ router.get('/', tokencheck, (req, res) =>{
     })
 })
 
-//POST /transher
-router.post('/', tokencheck, (req, res) => {
-    let data = req.body;
+//Get user her own transfers
+router.get('/user/:userId', tokencheck, (req, res) => {
     let table = 'transfers';
-    let fields = Object.keys(data).join(', ');
-    let values = "'" + Object.values(data).join("', '") + "'";
+    let user_id = req.params.userId;
 
-    db.query(`INSERT INTO ${table} (${fields}) VALUES (${values})`, (err, results) => {
+    if (parseInt(user_id, 10) !== req.user.id) {
+        return res.status(403).json({ error: 'Nincs jogosultságod más felhasználó átutalásainak megtekintésére!' });
+    }
+
+    db.query(`SELECT * FROM ${table} WHERE user_id = ?`, [user_id], (err, results) => {
         if (err) {
             return res.status(500).json({error: 'Database query error: ' + err.message});
         }
         else {
-            return res.status(201).json({message: 'Az átutalás sikeresen hozzáadva', id: results.insertId});
+            return res.status(200).json(results);
         }
-    })
-})
+    });
+});
+
+//POST /transher
+router.post('/', tokencheck, (req, res) =>{
+    let table = 'transfers';
+    let {source_id, target_id, sent_amount, received_amount, transfer_date, note } = req.body;
+
+    if (!source_id || !target_id || !sent_amount || !received_amount || !transfer_date) {
+        return res.status(400).json({error: 'Hiányzó mezők! source_id, target_id, sent_amount, received_amount, transfer_date szükséges!'});
+    }
+
+    db.query(`INSERT INTO ${table} (source_id, target_id, sent_amount, received_amount, transfer_date, note) VALUES (?, ?, ?, ?, ?, ?)`, [source_id, target_id, sent_amount, received_amount, transfer_date, note || null], (err, results) => {
+        if (err) {
+            return res.status(500).json({error: 'Database query error: ' + err.message});
+        }
+        else {
+            return res.status(200).json({message: 'Az átutalás sikeresen hozzáadva!', id: results.insertId});
+        }
+    });
+});
 
 //DELETE /transfer/
-router.delete('/:id', tokencheck, (req, res) =>{
+router.delete('/:id', tokencheck, admincheck, (req, res) =>{
     let ID = req.params.id;
     let table = 'transfers';
 
@@ -48,6 +69,39 @@ router.delete('/:id', tokencheck, (req, res) =>{
         }
     });
 })
+
+//DELETE transfers
+router.delete('/', tokencheck, (req, res) =>{
+    let table = 'transfers';
+    db.query(`DELETE FROM ${table}`, (err, results) => {
+        if (err) {
+            return res.status(500).json({error: 'Database query error: ' + err.message});
+        }
+        else {
+            return res.status(200).json({message: 'Az összes átutalás sikeresen törlődött!', results});
+        }
+    });
+});
+
+//Delete user her own transfer by ID
+router.delete('/:id', tokencheck, (req, res) =>{
+    let ID = req.params.id;
+    let table = 'transfers';
+
+    db.query(`DELETE FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
+        if (err) {
+            return res.status(500).json({error: 'Database query error: ' + err.message});
+        }
+        if (results.affectedRows === 0) {
+            return res.status(404).json({error: 'Az átutalás nem található.'});
+        }
+        else {
+            return res.status(200).json({message: 'Az átutalás sikeresen törlődött!', results});
+        }
+    });
+});
+
+
 
 
 module.exports = router;

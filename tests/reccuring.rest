@@ -2,6 +2,7 @@
 @recurringId = 1
 @walletId = 1
 @categoryId = 1
+@userId = 1
 @authToken = {{login.response.body.$.token}}
 
 ### Login
@@ -14,7 +15,7 @@ Content-Type: application/json
   "password": "Ab123456@"
 }
 
-### Összes ismétlődő tranzakció
+### Összes ismétlődő tranzakció a felhasználóhoz
 GET {{baseUrl}}/api/reccurring
 Authorization: Bearer {{authToken}}
 

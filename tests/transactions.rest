@@ -1,7 +1,7 @@
 @baseUrl = {{$dotenv BASE_URL}}
 @transactionId = 1
 @walletId = 1
-@categoryId = 1
+@categoryId = 4
 @userId = 1
 @authToken = {{login.response.body.$.token}}
 @adminToken = {{adminLogin.response.body.$.token}}
@@ -60,7 +60,7 @@ GET {{baseUrl}}/api/transactions/user/{{userId}}
 Authorization: Bearer {{authToken}}
 
 ### Tranzakció lekérése ID alapján
-GET {{baseUrl}}/api/transactions/{{transactionId}}
+GET {{baseUrl}}/api/transactions/{{transactionId}}/{{userId}}
 Authorization: Bearer {{authToken}}
 
 ### Összes tranzakció lekérése (admin)

@@ -1,5 +1,5 @@
 @baseUrl = {{$dotenv BASE_URL}}
-@walletId = 1
+@walletId = 2
 @userId = 1
 @authToken = {{login.response.body.$.token}}
 @adminToken = {{adminLogin.response.body.$.token}}

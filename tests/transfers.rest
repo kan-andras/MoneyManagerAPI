@@ -1,8 +1,12 @@
 @baseUrl = {{$dotenv BASE_URL}}
-@transferId = 1
+@ID = 4
 @sourceWalletId = 1
-@targetWalletId = 2
+@targetWalletId = 1
+
+@userId = 1
+
 @authToken = {{login.response.body.$.token}}
+@adminToken = {{adminLogin.response.body.$.token}}
 
 ### Login
 # @name login
@@ -13,6 +17,21 @@ Content-Type: application/json
   "email": "example@example.test",
   "password": "Ab123456@"
 }
+
+### Login with admin account
+# @name adminLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.test",
+  "password": "{{$dotenv ADMIN_PASSWORD}}"
+}
+
+### Átutalások lekérése (admin)
+GET {{baseUrl}}/api/transfers/admin
+Authorization: Bearer {{adminToken}}
+
 
 ### Átutalások lekérése
 GET {{baseUrl}}/api/transfers
@@ -32,6 +51,10 @@ Authorization: Bearer {{authToken}}
   "note": "Teszt átutalás"
 }
 
-### Átutalás törlése
-DELETE {{baseUrl}}/api/transfers/{{transferId}}
+### Saját átutalások törlése
+DELETE {{baseUrl}}/api/transfers/{{userId}}
+Authorization: Bearer {{authToken}}
+
+### Átutalás törlése ID alapján
+DELETE {{baseUrl}}/api/transfers/{{ID}}
 Authorization: Bearer {{authToken}}

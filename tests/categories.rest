@@ -1,5 +1,5 @@
 @baseUrl = {{$dotenv BASE_URL}}
-@ID = 1
+@ID = 4
 @userId = 1
 @authToken = {{login.response.body.$.token}}
 @adminToken = {{adminLogin.response.body.$.token}}
@@ -47,22 +47,26 @@ Authorization: Bearer {{authToken}}
 
 {
     "name": "Example",
-    "type": "income",
-    "user_id": 1
+    "user_id": {{userId}},
+    "type": "expense",
+    "color": "#FF0000",
+    "icon": "example-icon"
 }
 
 ###update user category
-PATCH {{baseUrl}}/api/categories/{{ID}}
+PATCH {{baseUrl}}/api/categories/{{ID}}/{{userId}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
 {
     "name": "Example",
-    "type": "expense"
+    "type": "expense",
+    "color": "#00FF00",
+    "icon": "example-icon"
 }
 
-###delete category
-DELETE {{baseUrl}}/api/categories/{{ID}}
+###delete user her own category
+DELETE {{baseUrl}}/api/categories/{{ID}}/{{userId}}
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
@@ -78,5 +82,7 @@ Authorization: Bearer {{adminToken}}
 
 {
     "name": "Example",
-    "type": "expense"
+    "type": "expense",
+    "color": "#00FF00",
+    "icon": "example-icon"
 }

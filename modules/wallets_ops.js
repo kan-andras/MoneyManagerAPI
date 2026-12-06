@@ -41,11 +41,12 @@ router.get('/:id', tokencheck, admincheck, (req, res) => {
 //Get wallet by user ID
 router.get('/user/:user_id', tokencheck, (req, res) => {
     let table = 'wallets';
-    let user_id = req.params.userId;
-
-    if (!user_id) {
-        return res.status(400).json({ error: 'User ID is required!' });
+    let user_id = req.params.user_id;
+    // Check if the user is requesting their own wallet
+    if (parseInt(user_id) !== req.user.id) {
+        return res.status(403).json({ error: 'Nincs jogosultságod más felhasználó pénztárcáinak megtekintésére!' });
     }
+
 
     db.query(`SELECT * FROM ${table} WHERE user_id = ?`, [user_id], (err, results) => {
         if (err) {
@@ -86,7 +87,7 @@ router.patch('/:id', tokencheck, (req, res) => {
         return res.status(400).json({ error: 'Missing update details.' });
     }
 
-    db.query(`UPDATE ${table} SET balance = ? WHERE ID = ?`, [opening_balance, ID], (err, results) => {
+    db.query(`UPDATE ${table} SET opening_balance = ? WHERE ID = ?`, [opening_balance, ID], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
