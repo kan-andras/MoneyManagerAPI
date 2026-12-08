@@ -30,7 +30,7 @@ router.post('/', tokencheck, (req, res) =>{
         return res.status(400).json({error: 'Hiányzó mezők!'});
     }
 
-    db.query(`SELECT * FROM ${table} WHERE wallet_id = ?`, [data.wallet_id], (err, results) => {
+    db.query(`SELECT * FROM wallets WHERE ID = ? AND user_id = ?`, [data.wallet_id, req.user.id], (err, results) => {
         if (err) {
             return res.status(500).json({error: 'Database error: ' + err.message});
         }
@@ -48,26 +48,6 @@ router.post('/', tokencheck, (req, res) =>{
     });
 });
 
-
-//PATCH /recurring/
-router.patch('/:id', tokencheck, (req, res) =>{
-    let ID = req.params.id;
-    let data = req.body;
-    let table = 'recurring_transactions';
-
-    db.query(`UPDATE ${table} SET ${data} WHERE ID = ?`, [ID], (err, results) => {
-        if (err) {
-            return res.status(500).json({error: 'Database error: ' + err.message});
-        }
-
-        if (results.affectedRows === 0) {
-            return res.status(404).json({error: 'Tranzakció nem található!' + err.message});
-        }
-        return res.status(200).json({
-            message: 'Ismétlődő tranzakció sikeresen frissítve'
-        });
-    })
-});
 
 //DELETE /recurring/
 router.delete('/:id', tokencheck, (req, res) =>{

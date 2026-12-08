@@ -1,7 +1,7 @@
 @baseUrl = {{$dotenv BASE_URL}}
-@recurringId = 1
+@recurringId = {{createRecurring.response.body.$.id}}
 @walletId = 1
-@categoryId = 1
+@categoryId = 4
 @userId = 1
 @authToken = {{login.response.body.$.token}}
 
@@ -20,6 +20,7 @@ GET {{baseUrl}}/api/reccurring
 Authorization: Bearer {{authToken}}
 
 ### Új ismétlődő tranzakció
+# @name createRecurring
 POST {{baseUrl}}/api/reccurring
 Content-Type: application/json
 Authorization: Bearer {{authToken}}

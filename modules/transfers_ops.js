@@ -26,7 +26,7 @@ router.get('/user/:userId', tokencheck, (req, res) => {
         return res.status(403).json({ error: 'Nincs jogosultságod más felhasználó átutalásainak megtekintésére!' });
     }
 
-    db.query(`SELECT * FROM ${table} WHERE user_id = ?`, [user_id], (err, results) => {
+    db.query(`SELECT DISTINCT t.* FROM ${table} t JOIN wallets w ON w.ID IN (t.source_id, t.target_id) WHERE w.user_id = ?`, [user_id], (err, results) => {
         if (err) {
             return res.status(500).json({error: 'Database query error: ' + err.message});
         }
@@ -55,8 +55,8 @@ router.post('/', tokencheck, (req, res) =>{
     });
 });
 
-//DELETE /transfer/
-router.delete('/:id', tokencheck, admincheck, (req, res) =>{
+//DELETE /transfer/admin/:id
+router.delete('/admin/:id', tokencheck, admincheck, (req, res) =>{
     let ID = req.params.id;
     let table = 'transfers';
 
@@ -71,7 +71,7 @@ router.delete('/:id', tokencheck, admincheck, (req, res) =>{
 })
 
 //DELETE transfers
-router.delete('/', tokencheck, (req, res) =>{
+router.delete('/', tokencheck, admincheck, (req, res) =>{
     let table = 'transfers';
     db.query(`DELETE FROM ${table}`, (err, results) => {
         if (err) {

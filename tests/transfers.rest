@@ -1,5 +1,5 @@
 @baseUrl = {{$dotenv BASE_URL}}
-@ID = 4
+@ID = 25
 @sourceWalletId = 1
 @targetWalletId = 1
 
@@ -34,7 +34,7 @@ Authorization: Bearer {{adminToken}}
 
 
 ### Átutalások lekérése
-GET {{baseUrl}}/api/transfers
+GET {{baseUrl}}/api/transfers/user/{{userId}}
 Authorization: Bearer {{authToken}}
 
 ### Új átutalás
@@ -51,10 +51,14 @@ Authorization: Bearer {{authToken}}
   "note": "Teszt átutalás"
 }
 
-### Saját átutalások törlése
-DELETE {{baseUrl}}/api/transfers/{{userId}}
-Authorization: Bearer {{authToken}}
+### Átutalás törlése ID alapján (admin)
+DELETE {{baseUrl}}/api/transfers/admin/{{ID}}
+Authorization: Bearer {{adminToken}}
 
 ### Átutalás törlése ID alapján
 DELETE {{baseUrl}}/api/transfers/{{ID}}
 Authorization: Bearer {{authToken}}
+
+### Összes átutalás törlése (admin; csak tesztadatbázison, mert mindent töröl!)
+DELETE {{baseUrl}}/api/transfers
+Authorization: Bearer {{adminToken}}
