@@ -7,10 +7,13 @@ const db = require('../utils/database.js');
 const { tokencheck, admincheck } = require('../utils/jwt');
 
 //Get all categories
-router.get('/', tokencheck, admincheck, (req, res) => {
+router.get('/', tokencheck, (req, res) => {
     let table = 'categories';
-    
-    db.query(`SELECT * FROM ${table}`, (err, results) => {
+    let isAdmin = req.user.role === 'admin';
+    let query = isAdmin ? `SELECT * FROM ${table}` : `SELECT * FROM ${table} WHERE user_id = ?`;
+    let values = isAdmin ? [] : [req.user.id];
+
+    db.query(query, values, (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -19,15 +22,18 @@ router.get('/', tokencheck, admincheck, (req, res) => {
 });
 
 //Get category by ID
-router.get('/:id', tokencheck, admincheck, (req, res) => {
+router.get('/:id', tokencheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
+    let isAdmin = req.user.role === 'admin';
+    let query = isAdmin ? `SELECT * FROM ${table} WHERE ID = ?` : `SELECT * FROM ${table} WHERE ID = ? AND user_id = ?`;
+    let values = isAdmin ? [ID] : [ID, req.user.id];
 
     if (!ID) {
         return res.status(400).json({ error: 'Category ID szükséges!' });
     }
 
-    db.query(`SELECT * FROM ${table} WHERE ID = ?`, [ID], (err, results) => {
+    db.query(query, values, (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
@@ -66,9 +72,10 @@ router.get('/user/:userId', tokencheck, (req, res) => {
 //Create new category (user and admin)
 router.post('/', tokencheck, (req, res) => {
     let table = 'categories';
-    let { name, type, user_id, color, icon } = req.body;
+    let { name, type, color, icon } = req.body;
+    let user_id = req.user.id;
 
-    if (!name || !type || !user_id || !color || !icon) {
+    if (!name || !type || !color || !icon) {
         return res.status(400).json({ error: 'Hiányzó adatok!' });
     }
 
@@ -80,12 +87,12 @@ router.post('/', tokencheck, (req, res) => {
     });
 });
 
-//Update category user her own category (Ha átírja megkapja másét....JAVÍTANI)
-router.patch('/:id/:userId', tokencheck, (req, res) => {
+//Update a category owned by the authenticated user
+router.patch('/:id', tokencheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
     let { name, type, color, icon } = req.body;
-    let user_id = req.params.userId;
+    let user_id = req.user.id;
 
     if (!name || !type || !color || !icon || !user_id) {
         return res.status(400).json({ error: 'Hiányzó adatok!' });
@@ -99,9 +106,6 @@ router.patch('/:id/:userId', tokencheck, (req, res) => {
         if(results.length === 0) {
             return res.status(404).json({ error: 'Category nem található!' });
         }
-        if (results[0].user_id !== req.user.id) {
-            return res.status(403).json({ error: 'Nincs jogosultságod frissíteni ezt a category-t!' });
-        }
         db.query(`UPDATE ${table} SET name = ?, type = ?, color = ?, icon = ? WHERE ID = ? AND user_id = ?`, [name, type, color, icon, ID, user_id], (err, results) => {
             if (err) {
                 return res.status(500).json({ error: 'Database error!' });
@@ -114,11 +118,11 @@ router.patch('/:id/:userId', tokencheck, (req, res) => {
     });
 });
 
-//Delete category user her own category
-router.delete('/:id/:userId', tokencheck, (req, res) => {
+//Delete a category owned by the authenticated user
+router.delete('/:id', tokencheck, (req, res) => {
     let table = 'categories';
     let ID = req.params.id;
-    let user_id = req.params.userId;
+    let user_id = req.user.id;
 
     //Check if the category belongs to the user
     db.query(`SELECT * FROM ${table} WHERE ID = ? AND user_id = ?`, [ID, user_id], (err, results) => {
@@ -127,9 +131,6 @@ router.delete('/:id/:userId', tokencheck, (req, res) => {
         }
         if (results.length === 0) {
             return res.status(404).json({ error: 'Category nem található!' });
-        }
-        if (results[0].user_id !== req.user.id) {
-            return res.status(403).json({ error: 'Nincs jogosultságod törölni ezt a category-t!' });
         }
         db.query(`DELETE FROM ${table} WHERE ID = ? AND user_id = ?`, [ID, user_id], (err, results) => {
             if (err) {

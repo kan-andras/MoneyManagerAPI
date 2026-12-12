@@ -52,6 +52,89 @@ router.post('/', tokencheck, (req, res) => {
     });
 });
 
+//Update a transaction owned by the authenticated user
+router.patch('/:id', tokencheck, (req, res) => {
+    const ID = req.params.id;
+    const user_id = req.user.id;
+    const wallet_id = Number(req.body.wallet_id);
+    const category_id = Number(req.body.category_id);
+    const amount = Number(req.body.amount);
+    const { type } = req.body;
+    const date = req.body.date || req.body.transaction_date;
+
+    if (!wallet_id || !category_id || !['income', 'expense'].includes(type) ||
+        !Number.isFinite(amount) || amount <= 0 || !date) {
+        return res.status(400).json({ error: 'Hiányzó vagy érvénytelen adatok!' });
+    }
+
+    db.query(`SELECT t.*, w.opening_balance FROM transactions t JOIN wallets w ON t.wallet_id = w.ID WHERE t.ID = ? AND w.user_id = ?`,[ID, user_id], (err, transactionResults) => {
+            if (err) {
+                return res.status(500).json({ error: 'Database error: ' + err.message });
+            }
+            if (transactionResults.length === 0) {
+                return res.status(404).json({ error: 'Tranzakció nem található!' });
+            }
+            
+            const transaction = transactionResults[0];
+            db.query('SELECT ID, opening_balance FROM wallets WHERE ID = ? AND user_id = ?', [wallet_id, user_id], (err, walletResults) => {
+                if (err){ 
+                    return res.status(500).json({ error: 'Database error: ' + err.message });
+                }
+                if (walletResults.length === 0){
+                    return res.status(404).json({ error: 'Pénztárca nem található!' });
+                } 
+
+                db.query('SELECT ID FROM categories WHERE ID = ? AND user_id = ?', [category_id, user_id], (err, categoryResults) => {
+                    if (err){
+                        return res.status(500).json({ error: 'Database error: ' + err.message });
+                    } 
+                    if (categoryResults.length === 0){
+                        return res.status(404).json({ error: 'Kategória nem található!' });
+                    }
+
+                    const oldWalletId = Number(transaction.wallet_id);
+                    const oldEffect = transaction.type === 'income' ? Number(transaction.amount) : -Number(transaction.amount);
+                    const restoredBalance = Number(transaction.opening_balance) - oldEffect;
+                    const newEffect = type === 'income' ? amount : -amount;
+                    const walletBalance = oldWalletId === wallet_id ? restoredBalance : Number(walletResults[0].opening_balance);
+                    const newBalance = walletBalance + newEffect;
+
+                    if (newBalance < 0 || (oldWalletId !== wallet_id && restoredBalance < 0)) {
+                        return res.status(400).json({ error: 'Nincs elég pénz a tranzakció módosításához!' });
+                    }
+
+                    const updateTransaction = () => {
+                        db.query(`UPDATE transactions SET wallet_id = ?, category_id = ?, type = ?, amount = ?, transaction_date = ? WHERE ID = ?`, [wallet_id, category_id, type, amount, date, ID], (err) => {
+                                if (err){
+                                    return res.status(500).json({ error: 'Database error: ' + err.message });
+                                }
+                                return res.status(200).json({ message: 'Tranzakció sikeresen frissítve!' });
+                            },
+                        );
+                    };
+
+                    const updateNewWallet = () => {
+                        db.query('UPDATE wallets SET opening_balance = ? WHERE ID = ?', [newBalance, wallet_id], (err) => {
+                            if (err){
+                                return res.status(500).json({ error: 'Database error: ' + err.message });
+                            }
+                            updateTransaction();
+                        });
+                    };
+
+                    if (oldWalletId === wallet_id) return updateNewWallet();
+                    db.query('UPDATE wallets SET opening_balance = ? WHERE ID = ?', [restoredBalance, oldWalletId], (err) => {
+                        if (err){
+                            return res.status(500).json({ error: 'Database error: ' + err.message });
+                        }
+                        updateNewWallet();
+                    });
+                });
+            });
+        },
+    );
+});
+
 //User can get their own transactions
 router.get('/user/:user_id', tokencheck, (req, res) => {
     let table = 'transactions';
