@@ -69,32 +69,94 @@ router.post('/login', (req, res) => {
     });
 });
 
-//Update user info
-router.patch('/user', tokencheck, (req, res) => {
-    let table = 'users';
-    let ID = req.user.id;
-    let name = req.body.name;
-    let email = req.body.email;
-    if (!name || !email) {
-        return res.status(400).json({ error: 'Hiányzó adatok!' });
+//Profile change (just email and name)
+router.patch('/user/change-profile/:id', tokencheck, (req, res) => {
+    const { name, email } = req.body;
+
+    if (!name && !email) {
+        return res.status(400).json({ error: 'Hiányzó kötelező mezők!' });
+    }
+    
+    const ID = req.params.id;
+
+    if (ID != req.user.id) {
+        return res.status(403).json({ error: 'Nincs jogosultságod a profil módosításához!' });
     }
 
-    //Check if the email is already in use by another user and if nothing is changed (password and email)
-    db.query(`SELECT * FROM ${table} WHERE email = ? AND ID != ?`, [email, ID], (err, results) => {
+    let updates = [];
+    let params = [];
+
+    if (name) {
+        updates.push('name = ?');
+        params.push(name);
+    }
+
+    if (email) {
+        updates.push('email = ?');
+        params.push(email);
+    }
+
+    if (updates.length === 0) {
+        return res.status(400).json({ error: 'Nincs változtatás!' });
+    }
+
+    params.push(ID);
+
+    db.query(`UPDATE users SET ${updates.join(', ')} WHERE ID = ?`, params, (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error!' });
         }
-        if (results.length > 0) {
-            return res.status(400).json({ error: 'Email már használatban van!' });
+        const token = generateToken({
+            id: req.user.id,
+            email: email || req.user.email,
+            name: name || req.user.name,
+            role: req.user.role
+        });
+        return res.status(200).json({ message: 'Profil sikeresen frissítve!', token });
+    });
+});
+
+
+//Password change (just password)
+router.patch('/user/change-password/:id', tokencheck, (req, res) => {
+    const { old_password, new_password, confirm_new_password } = req.body;
+
+    if (!old_password || !new_password || !confirm_new_password) {
+        return res.status(400).json({ error: 'Hiányzó kötelező mezők!' });
+    }
+
+    if (new_password !== confirm_new_password) {
+        return res.status(400).json({ error: 'Az új jelszavak nem egyeznek!' });
+    }
+
+    if (new_password === old_password) {
+        return res.status(400).json({ error: 'Az új jelszó nem lehet ugyanaz, mint a régi!' });
+    }
+
+    const ID = req.params.id;
+
+    if (ID != req.user.id) {
+        return res.status(403).json({ error: 'Nincs jogosultságod a jelszó módosításához!' });
+    }
+
+    db.query('SELECT password FROM users WHERE ID = ?', [ID], (err, results) => {
+        if (err) {
+            return res.status(500).json({ error: 'Database error!' });
         }
-        if (results.length === 0 && name === req.user.name && email === req.user.email) {
-            return res.status(400).json({ error: 'Nincs változás a felhasználói adatokban!' });
+        if (results.length === 0) {
+            return res.status(404).json({ error: 'User nem található!' });
         }
-        db.query(`UPDATE ${table} SET name = ?, email = ? WHERE ID = ?`, [name, email, ID], (err, results) => {
+        if (results[0].password !== sha1(old_password)) {
+            return res.status(401).json({ error: 'A régi jelszó nem egyezik!' });
+        }
+        if (results[0].password === sha1(new_password)) {
+            return res.status(400).json({ error: 'Az új jelszó nem lehet ugyanaz, mint a régi!' });
+        }
+        db.query('UPDATE users SET password = ? WHERE ID = ?', [sha1(new_password), ID], (err, results) => {
             if (err) {
                 return res.status(500).json({ error: 'Database error!' });
             }
-            return res.status(200).json({ message: 'User info sikeresen frissítve!' });
+            return res.status(200).json({ message: 'Jelszó sikeresen frissítve!' });
         });
     });
 });
