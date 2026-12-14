@@ -61,6 +61,7 @@ router.patch('/:id', tokencheck, (req, res) => {
     const amount = Number(req.body.amount);
     const { type } = req.body;
     const date = req.body.date || req.body.transaction_date;
+    const note = req.body.note;
 
     if (!wallet_id || !category_id || !['income', 'expense'].includes(type) ||
         !Number.isFinite(amount) || amount <= 0 || !date) {
@@ -104,7 +105,7 @@ router.patch('/:id', tokencheck, (req, res) => {
                     }
 
                     const updateTransaction = () => {
-                        db.query(`UPDATE transactions SET wallet_id = ?, category_id = ?, type = ?, amount = ?, transaction_date = ? WHERE ID = ?`, [wallet_id, category_id, type, amount, date, ID], (err) => {
+                        db.query(`UPDATE transactions SET wallet_id = ?, category_id = ?, type = ?, amount = ?, transaction_date = ?, note = ? WHERE ID = ?`, [wallet_id, category_id, type, amount, date, note, ID], (err) => {
                                 if (err){
                                     return res.status(500).json({ error: 'Database error: ' + err.message });
                                 }
