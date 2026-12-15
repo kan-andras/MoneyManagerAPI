@@ -38,21 +38,39 @@ router.get('/user/:userId', tokencheck, (req, res) => {
 
 //POST /transher
 router.post('/', tokencheck, (req, res) =>{
-    let table = 'transfers';
-    let {source_id, target_id, sent_amount, received_amount, transfer_date, note } = req.body;
+    const {source_id, target_id, sent_amount, received_amount, transfer_date, date, note, summary, comment} = req.body;
 
-    if (!source_id || !target_id || !sent_amount || !received_amount || !transfer_date) {
+    const effectiveDate = transfer_date ?? date;
+    const effectiveNote = note ?? summary ?? comment ?? null;
+
+    if (!source_id || !target_id || !sent_amount || !received_amount || !effectiveDate) {
         return res.status(400).json({error: 'Hiányzó mezők! source_id, target_id, sent_amount, received_amount, transfer_date szükséges!'});
     }
+    if (Number(source_id) === Number(target_id)) {
+        return res.status(400).json({error: 'A forrás és a cél pénztárca nem lehet ugyanaz!'});
+    }
+    if (!Number.isFinite(Number(sent_amount)) || Number(sent_amount) <= 0 || !Number.isFinite(Number(received_amount)) || Number(received_amount) <= 0) {
+        return res.status(400).json({error: 'Az összegeknek nullánál nagyobb számoknak kell lenniük!'});
+    }
 
-    db.query(`INSERT INTO ${table} (source_id, target_id, sent_amount, received_amount, transfer_date, note) VALUES (?, ?, ?, ?, ?, ?)`, [source_id, target_id, sent_amount, received_amount, transfer_date, note || null], (err, results) => {
-        if (err) {
-            return res.status(500).json({error: 'Database query error: ' + err.message});
+    db.query('SELECT COUNT(*) AS count FROM wallets WHERE ID IN (?, ?) AND user_id = ?', [source_id, target_id, req.user.id], (walletError, walletResults) => {
+            if (walletError) {
+                return res.status(500).json({error: 'Database query error: ' + walletError.message});
+            }
+
+            if (walletResults[0].count !== 2) {
+                return res.status(403).json({error: 'A pénztárcák nem a bejelentkezett felhasználóhoz tartoznak!'});
+            }
+
+            db.query('INSERT INTO transfers (source_id, target_id, sent_amount, received_amount, transfer_date, note) VALUES (?, ?, ?, ?, ?, ?)', [source_id, target_id, sent_amount, received_amount, effectiveDate, effectiveNote], (err, results) => {
+                    if (err) {
+                        return res.status(500).json({error: 'Database query error: ' + err.message});
+                    }
+                    return res.status(200).json({message: 'Az átutalás sikeresen hozzáadva!', id: results.insertId});
+                }
+            );
         }
-        else {
-            return res.status(200).json({message: 'Az átutalás sikeresen hozzáadva!', id: results.insertId});
-        }
-    });
+    );
 });
 
 //DELETE /transfer/admin/:id
