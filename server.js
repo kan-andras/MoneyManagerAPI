@@ -58,6 +58,7 @@ app.use('/api/wallets', walletRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/reccurring', reccurringRoutes);
+app.use('/api/recurring-transactions', reccurringRoutes);
 app.use('/api/transfers', transferRoutes);
 app.use('/api/statistics', statisticsRoutes);
 app.use('/api/calendar', calendarRoutes);

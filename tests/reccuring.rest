@@ -16,12 +16,12 @@ Content-Type: application/json
 }
 
 ### Összes ismétlődő tranzakció a felhasználóhoz
-GET {{baseUrl}}/api/reccurring
+GET {{baseUrl}}/api/recurring-transactions/user/{{userId}}
 Authorization: Bearer {{authToken}}
 
 ### Új ismétlődő tranzakció
 # @name createRecurring
-POST {{baseUrl}}/api/reccurring
+POST {{baseUrl}}/api/recurring-transactions
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
@@ -33,13 +33,11 @@ Authorization: Bearer {{authToken}}
   "note": "Havi teszt",
   "frequency": "monthly",
   "start_date": "2026-12-03",
-  "end_date": "2027-12-03",
-  "next_date": "2027-01-03",
-  "active": 1
+  "end_date": "2027-12-03"
 }
 
 ### Ismétlődő tranzakció aktiválása/inaktiválása
-PATCH {{baseUrl}}/api/reccurring/{{recurringId}}
+PATCH {{baseUrl}}/api/recurring-transactions/{{recurringId}}/active
 Content-Type: application/json
 Authorization: Bearer {{authToken}}
 
@@ -48,5 +46,5 @@ Authorization: Bearer {{authToken}}
 }
 
 ### Ismétlődő tranzakció törlése
-DELETE {{baseUrl}}/api/reccurring/{{recurringId}}
+DELETE {{baseUrl}}/api/recurring-transactions/{{recurringId}}
 Authorization: Bearer {{authToken}}
